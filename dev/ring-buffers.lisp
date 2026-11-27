@@ -99,7 +99,7 @@ As with ITEM-AT, the first index wraps modulo the current number of elements."
     (let* ((size (size container))
            (index (mod (first indexes) size)))
       (prog1 (item-at container index)
-        (if (< index (/ size 2))
+        (if (< (+ index index) size)
             (progn
               (loop for i from index downto 1
                     do (item-at! container (item-at container (1- i)) i))
