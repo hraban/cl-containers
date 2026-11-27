@@ -19,7 +19,7 @@ instructions."))
   (load-system "asdf-system-connections"))
 
 (defsystem "cl-containers"
-  :version "0.12.1"
+  :version "0.12.2"
   :author "Brendan Burns, Andrew Hannon, Brent Heeringa, Gary King, Joshua Moody, Charles Sutton, Louis Theran, David Westbrook, and other former students and staff of EKSL."
   :maintainer "Gary Warren King <gwking@metabang.com>"
   :licence "MIT Style License"
