@@ -18,5 +18,8 @@
   :depends-on ("cl-containers"
                (:version "lift" "1.7.0"))
   :perform (test-op (op c)
-             (describe
-              (symbol-call :lift :run-tests :config :generic))))
+             (let ((result (symbol-call :lift '#:run-tests :config :generic)))
+               (describe result)
+               (when (or (symbol-call :lift '#:failures result)
+                         (symbol-call :lift '#:errors result))
+                 (error "CL-Containers tests failed: ~A" result)))))
