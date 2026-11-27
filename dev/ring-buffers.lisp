@@ -83,38 +83,31 @@ oldest to newest."
   "Return list of items.
 Items are ordered from oldest to newest if `ring-buffer', or from newest to
 oldest if `ring-buffer-reverse'."
-  (loop for index from 0 below (size container)
-        for item = (item-at container index)
-        when item collect item))
+  (loop for index below (size container)
+        collect (item-at container index)))
 
 (defmethod increment-end ((container ring-buffer))
   (with-slots (buffer-end buffer-start) container
-    (when (and (>= buffer-end (total-size container))
-               (= (mod buffer-end (total-size container)) buffer-start))
+    (when (= (- buffer-end buffer-start) (total-size container))
       (incf buffer-start))
     (incf buffer-end)))
 
 (defmethod delete-item-at ((container ring-buffer) &rest indexes)
-  "Delete item using FIFO or LIFO index for ring-buffer.
-Warning: Only the first element of INDEXES is used."
-  (let* ((index (first indexes))
-         (first-half? (< index (/ (size container) 2)))
-         (end (if first-half?
-                  0
-                  (size container)))
-         (next-index (if first-half? #'1- #'1+))
-         (shift-value (lambda (i) (item-at! container
-                                            (item-at container
-                                                     (funcall next-index i))
-                                            i))))
-    (if first-half?
-        (loop :for i :from index :above end
-              :do (funcall shift-value i))
-        (loop :for i :from index :below end
-              :do (funcall shift-value i)))
-    (if first-half?
-        (delete-first container)
-        (delete-last container))))
+  "Remove and return the indexed element, or NIL for an empty buffer.
+As with ITEM-AT, the first index wraps modulo the current number of elements."
+  (unless (empty-p container)
+    (let* ((size (size container))
+           (index (mod (first indexes) size)))
+      (prog1 (item-at container index)
+        (if (< index (/ size 2))
+            (progn
+              (loop for i from index downto 1
+                    do (item-at! container (item-at container (1- i)) i))
+              (delete-first container))
+            (progn
+              (loop for i from index below (1- size)
+                    do (item-at! container (item-at container (1+ i)) i))
+              (delete-last container)))))))
 
 (defmethod delete-item ((container ring-buffer) item)
   (let ((pos (element-position container item)))

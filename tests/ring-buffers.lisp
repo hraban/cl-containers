@@ -4,7 +4,7 @@
   ())
 
 (addtest (test-ring-buffers)
-  test-size
+  test-default-size
   (ensure-same (size (make-container 'ring-buffer)) 0))
 
 (addtest (test-ring-buffers)
@@ -157,3 +157,33 @@
     (delete-item-at fifo 1)
     (ensure-same (size fifo) 1)
     (ensure-same (item-at fifo 0) 17)))
+
+(addtest (test-ring-buffers)
+  test-multiple-wraps
+  (dolist (reverse '(nil t))
+    (let ((buffer (make-ring-buffer 3 reverse)))
+      (loop for i from 0 below 12
+            do (insert-item buffer i)
+               (ensure-same (size buffer) (min (1+ i) 3)))
+      (ensure-same (container->list buffer)
+                   (if reverse '(11 10 9) '(9 10 11))))))
+
+(addtest (test-ring-buffers)
+  test-nil-element
+  (dolist (reverse '(nil t))
+    (let ((buffer (make-ring-buffer 3 reverse)))
+      (dolist (item '(nil a b)) (insert-item buffer item))
+      (ensure-same (container->list buffer)
+                   (if reverse '(b a nil) '(nil a b))))))
+
+(addtest (test-ring-buffers)
+  test-indexed-deletion
+  (dolist (reverse '(nil t))
+    (loop for index from -5 to 5 do
+      (let* ((buffer (make-ring-buffer 4 reverse))
+             (items (if reverse '(e d c b) '(b c d e)))
+             (pos (mod index (length items))))
+        (dolist (item '(a b c d e)) (insert-item buffer item))
+        (ensure-same (delete-item-at buffer index) (nth pos items))
+        (ensure-same (container->list buffer)
+                     (append (subseq items 0 pos) (nthcdr (1+ pos) items)))))))
