@@ -133,9 +133,7 @@
 (addtest (test-ring-buffers)
   test-delete
   (let ((lifo (make-ring-buffer 3 :last-in-first-out))
-        (lifo-list '())
-        (fifo (make-ring-buffer 3))
-        (fifo-list '()))
+        (fifo (make-ring-buffer 3)))
     (insert-item lifo 17)
     (insert-item lifo 18)
     (insert-item lifo 19)

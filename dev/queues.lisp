@@ -122,6 +122,7 @@
   (:documentation "A simple FIFO queue implemented as a list with extra bookkeeping for efficiency."))
 
 ;; Some semantically helpful functions
+(declaim (inline front-of-queue front-of-queue! tail-of-queue tail-of-queue!))
 (defun front-of-queue (queue)
   (car (queue-header queue)))
 (defun front-of-queue! (queue new)
@@ -133,9 +134,6 @@
 (defun tail-of-queue! (queue new)
   (setf (cdr (queue-header queue)) new))
 (defsetf tail-of-queue tail-of-queue!)
-(eval-when (:compile-toplevel)
-  (proclaim '(inline front-of-queue front-of-queue!))
-  (proclaim '(inline tail-of-queue tail-of-queue!)))
 
 (defmethod insert-item ((q basic-queue) (item t))
   "Add an item to the queue."
